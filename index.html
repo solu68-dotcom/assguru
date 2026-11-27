@@ -116,14 +116,19 @@
 
       <!-- Teacher Profile Footer -->
       <div class="p-4 border-t border-indigo-900/80 bg-indigo-950/80">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow">
-            BS
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow shrink-0">
+              BS
+            </div>
+            <div class="overflow-hidden">
+              <p id="sidebar-teacher-name" class="text-sm font-medium text-white truncate">Budi Santoso, S.Pd.</p>
+              <p class="text-xs text-indigo-300 truncate" id="sidebar-role-desc">Wali Kelas: X-IPA-1</p>
+            </div>
           </div>
-          <div class="overflow-hidden">
-            <p class="text-sm font-medium text-white truncate">Budi Santoso, S.Pd.</p>
-            <p class="text-xs text-indigo-300 truncate" id="sidebar-role-desc">Guru Matematika & Wali X-IPA-1</p>
-          </div>
+          <button onclick="openTeacherSettingsModal()" class="p-1.5 text-indigo-300 hover:text-white hover:bg-indigo-800/70 rounded-lg transition shrink-0" title="Pengaturan Guru & Wali Kelas">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
     </aside>
@@ -141,15 +146,21 @@
           <p id="page-subtitle" class="text-xs text-slate-500">Ringkasan aktivitas mengajar dan administrasi kelas hari ini</p>
         </div>
 
-        <!-- Role Switcher Pill -->
-        <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
-          <button id="btn-role-mapel" onclick="switchRole('mapel')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-            <span>Guru Mapel</span>
-          </button>
-          <button id="btn-role-walas" onclick="switchRole('walas')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
-            <i data-lucide="users" class="w-3.5 h-3.5"></i>
-            <span>Wali Kelas (X-IPA-1)</span>
+        <!-- Role Switcher Pill & Settings Trigger -->
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="btn-role-mapel" onclick="switchRole('mapel')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              <span>Guru Mapel</span>
+            </button>
+            <button id="btn-role-walas" onclick="switchRole('walas')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i>
+              <span id="header-walas-label">Wali Kelas (X-IPA-1)</span>
+            </button>
+          </div>
+          <button onclick="openTeacherSettingsModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition" title="Atur Jenjang, Mapel, Nama Wali Kelas & Kelas Binaan">
+            <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Pengaturan Wali</span>
           </button>
         </div>
       </header>
@@ -164,12 +175,96 @@
   <!-- Application Logic & State -->
   <script>
     // ==========================================
-    // 1. INITIAL MOCK DATA & STATE MANAGEMENT
+    // 1. REAL-TIME DATE, SUBJECT PRESETS & STATE
     // ==========================================
+    const SUBJECT_BY_LEVEL = {
+      'SD/MI': [
+        'Guru Kelas (Tematik)',
+        'Pendidikan Agama & Budi Pekerti',
+        'Pendidikan Pancasila',
+        'Bahasa Indonesia',
+        'Matematika',
+        'IPAS',
+        'Seni dan Budaya',
+        'PJOK',
+        'Bahasa Inggris'
+      ],
+      'SMP/MTs': [
+        'Pendidikan Agama & Budi Pekerti',
+        'Pendidikan Pancasila',
+        'Bahasa Indonesia',
+        'Matematika',
+        'Ilmu Pengetahuan Alam (IPA)',
+        'Ilmu Pengetahuan Sosial (IPS)',
+        'Bahasa Inggris',
+        'Informatika',
+        'Seni Budaya',
+        'PJOK'
+      ],
+      'SMA/MA': [
+        'Pendidikan Agama & Budi Pekerti',
+        'Pendidikan Pancasila',
+        'Bahasa Indonesia',
+        'Matematika Wajib',
+        'Matematika Peminatan / Tingkat Lanjut',
+        'Bahasa Inggris',
+        'Fisika',
+        'Kimia',
+        'Biologi',
+        'Sejarah',
+        'Geografi',
+        'Ekonomi',
+        'Sosiologi',
+        'Informatika'
+      ],
+      'SMK': [
+        'Pendidikan Agama & Budi Pekerti',
+        'Pendidikan Pancasila',
+        'Bahasa Indonesia',
+        'Matematika',
+        'Bahasa Inggris',
+        'Projek IPAS',
+        'Informatika',
+        'Dasar-Dasar Keahlian',
+        'Konsentrasi Keahlian',
+        'Projek Kreatif dan Kewirausahaan (PKK)'
+      ]
+    };
+
+    function getRealtimeDateInfo() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const isoDate = `${year}-${month}-${day}`;
+
+      const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const dayName = dayNames[now.getDay()];
+
+      const formattedReadable = now.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      return { isoDate, dayName, formattedReadable };
+    }
+
+    const TODAY_INFO = getRealtimeDateInfo();
+    const TODAY_STR = TODAY_INFO.isoDate;
+    const TODAY_DAY_NAME = TODAY_INFO.dayName;
+
     const DEFAULT_STATE = {
       role: 'mapel', // 'mapel' or 'walas'
       activeTab: 'dashboard',
-      walasClassId: 'c1', // Kelas binaan wali kelas: X-IPA-1
+      educationLevel: 'SMA/MA',
+      teacherProfile: {
+        name: 'Budi Santoso, S.Pd.',
+        walasName: 'Budi Santoso, S.Pd.',
+        mainSubject: 'Matematika Wajib'
+      },
+      walasClassId: 'c1', // Kelas binaan wali kelas
       academicYears: [
         { id: 'ay1', year: '2026/2027', semester: 'Ganjil', active: true },
         { id: 'ay2', year: '2025/2026', semester: 'Genap', active: false }
@@ -177,22 +272,19 @@
       classes: [
         { id: 'c1', name: 'X-IPA-1', subject: 'Matematika Wajib', kkm: 75 },
         { id: 'c2', name: 'X-IPA-2', subject: 'Matematika Wajib', kkm: 75 },
-        { id: 'c3', name: 'XI-IPA-1', subject: 'Matematika Peminatan', kkm: 78 }
+        { id: 'c3', name: 'XI-IPA-1', subject: 'Matematika Peminatan / Tingkat Lanjut', kkm: 78 }
       ],
       students: [
-        // X-IPA-1 (Wali Kelas & Mapel)
         { id: 's1', classId: 'c1', nis: '20261001', name: 'Ahmad Fauzi', gender: 'L', parentPhone: '081234567801' },
         { id: 's2', classId: 'c1', nis: '20261002', name: 'Aisyah Putri Rahmawati', gender: 'P', parentPhone: '081234567802' },
         { id: 's3', classId: 'c1', nis: '20261003', name: 'Bagas Pratama', gender: 'L', parentPhone: '081234567803' },
         { id: 's4', classId: 'c1', nis: '20261004', name: 'Citra Kirana Dewi', gender: 'P', parentPhone: '081234567804' },
         { id: 's5', classId: 'c1', nis: '20261005', name: 'Dimas Anggara', gender: 'L', parentPhone: '081234567805' },
         { id: 's6', classId: 'c1', nis: '20261006', name: 'Eka Safitri', gender: 'P', parentPhone: '081234567806' },
-        // X-IPA-2
         { id: 's7', classId: 'c2', nis: '20261007', name: 'Fajar Nugroho', gender: 'L', parentPhone: '081234567807' },
         { id: 's8', classId: 'c2', nis: '20261008', name: 'Gita Gutawa', gender: 'P', parentPhone: '081234567808' },
         { id: 's9', classId: 'c2', nis: '20261009', name: 'Hendra Setiawan', gender: 'L', parentPhone: '081234567809' },
         { id: 's10', classId: 'c2', nis: '20261010', name: 'Indah Permatasari', gender: 'P', parentPhone: '081234567810' },
-        // XI-IPA-1
         { id: 's11', classId: 'c3', nis: '20252001', name: 'Joko Susilo', gender: 'L', parentPhone: '081234567811' },
         { id: 's12', classId: 'c3', nis: '20252002', name: 'Kartika Sari', gender: 'P', parentPhone: '081234567812' }
       ],
@@ -205,11 +297,10 @@
         { id: 'sch6', day: 'Rabu', period: '1 - 2', time: '07:15 - 08:45', classId: 'c3', room: 'R. 201' },
         { id: 'sch7', day: 'Kamis', period: '3 - 4', time: '09:00 - 10:30', classId: 'c1', room: 'R. 101' }
       ],
-      // Attendance format: { id, date, classId, scheduleId, records: { studentId: { status: 'H'|'S'|'I'|'A'|'T', note: '' } } }
       attendances: [
         {
           id: 'att1',
-          date: '2026-11-27',
+          date: TODAY_STR,
           classId: 'c1',
           scheduleId: 'sch1',
           records: {
@@ -222,14 +313,13 @@
           }
         }
       ],
-      // Counseling notes for Wali Kelas
       counselingNotes: [
-        { id: 'cn1', date: '2026-11-25', studentId: 's3', issue: 'Terlambat masuk kelas 2 kali dalam minggu ini', action: 'Pembinaan lisan dan komunikasi dengan orang tua via WhatsApp', status: 'Dipantau' }
+        { id: 'cn1', date: TODAY_STR, studentId: 's3', issue: 'Terlambat masuk kelas 2 kali dalam minggu ini', action: 'Pembinaan lisan dan komunikasi dengan orang tua via WhatsApp', status: 'Dipantau' }
       ],
       journals: [
         {
           id: 'j1',
-          date: '2026-11-27',
+          date: TODAY_STR,
           meetingNo: 14,
           classId: 'c1',
           scheduleId: 'sch1',
@@ -246,13 +336,11 @@
         { id: 'as3', classId: 'c1', title: 'Penilaian Akhir Semester (PAS)', type: 'PAS', date: '2026-12-04', syllabus: 'Seluruh materi Semester Ganjil Bab 1 - Bab 3' },
         { id: 'as4', classId: 'c2', title: 'UH 1 - Eksponen & Logaritma', type: 'UH', date: '2026-10-16', syllabus: 'Sifat eksponen dan logaritma' }
       ],
-      // Grades: { assessmentId: { studentId: score } }
       grades: {
         'as1': { 's1': 85, 's2': 92, 's3': 68, 's4': 88, 's5': 72, 's6': 95 },
         'as2': { 's1': 88, 's2': 90, 's3': 78, 's4': 85, 's5': 80, 's6': 92 },
         'as4': { 's7': 80, 's8': 91, 's9': 70, 's10': 84 }
       },
-      // Mock other subjects grades for Wali Kelas Leger view (X-IPA-1)
       walasLegerOtherSubjects: {
         's1': { 'B. Indonesia': 84, 'B. Inggris': 82, 'Fisika': 79, 'Kimia': 81, 'Biologi': 85 },
         's2': { 'B. Indonesia': 90, 'B. Inggris': 93, 'Fisika': 88, 'Kimia': 89, 'Biologi': 92 },
@@ -268,7 +356,18 @@
     function loadState() {
       try {
         const saved = localStorage.getItem('edutrack_state_v1');
-        if (saved) return JSON.parse(saved);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            educationLevel: parsed.educationLevel || DEFAULT_STATE.educationLevel,
+            teacherProfile: {
+              ...DEFAULT_STATE.teacherProfile,
+              ...(parsed.teacherProfile || {})
+            }
+          };
+        }
       } catch (e) {
         console.error('Error loading state:', e);
       }
@@ -283,12 +382,69 @@
       }
     }
 
-    // Current Date Reference (Friday, Nov 27, 2026)
-    const TODAY_STR = '2026-11-27';
-    const TODAY_DAY_NAME = 'Jumat';
+    function getWalasClass() {
+      return state.classes.find(c => c.id === state.walasClassId) || state.classes[0];
+    }
+
+    function getInitials(name) {
+      const parts = (name || 'BS').trim().split(/\s+/);
+      return parts.slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'BS';
+    }
+
+    function getSubjectsForLevel(level, currentSubject = '') {
+      const base = SUBJECT_BY_LEVEL[level] || SUBJECT_BY_LEVEL['SMA/MA'];
+      const list = [...base];
+      if (currentSubject && !list.includes(currentSubject)) {
+        list.unshift(currentSubject);
+      }
+      return list;
+    }
+
+    function buildSubjectOptionsHTML(level, selectedSubject = '') {
+      const subjects = getSubjectsForLevel(level, selectedSubject);
+      return `
+        ${subjects.map(sub => `<option value="${sub}" ${sub === selectedSubject ? 'selected' : ''}>${sub}</option>`).join('')}
+        <option value="__CUSTOM__">+ Lainnya (Ketik Manual)...</option>
+      `;
+    }
+
+    function handleSubjectSelectChange(selectEl, customInputId) {
+      const customInput = document.getElementById(customInputId);
+      if (!customInput) return;
+      if (selectEl.value === '__CUSTOM__') {
+        customInput.classList.remove('hidden');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = '';
+      }
+    }
+
+    function resolveSubjectValue(selectId, customInputId) {
+      const selectEl = document.getElementById(selectId);
+      const customEl = document.getElementById(customInputId);
+      if (selectEl && selectEl.value === '__CUSTOM__' && customEl && customEl.value.trim()) {
+        return customEl.value.trim();
+      }
+      return selectEl ? selectEl.value : '';
+    }
+
+    function buildWhatsAppUrl(phone, studentName, contextText = '') {
+      if (!phone) return null;
+      let cleaned = String(phone).replace(/[^0-9]/g, '');
+      if (!cleaned) return null;
+      if (cleaned.startsWith('0')) {
+        cleaned = '62' + cleaned.slice(1);
+      }
+      const walasName = state.teacherProfile.walasName || state.teacherProfile.name;
+      const msg = contextText || `Assalamu'alaikum Bapak/Ibu Wali Murid dari *${studentName}*. Saya *${walasName}* (Wali Kelas / Guru EduTrack) ingin menyampaikan informasi terkait ananda.`;
+      return `https://wa.me/${cleaned}?text=${encodeURIComponent(msg)}`;
+    }
 
     // ==========================================
-    // 2. UI HELPERS (TOAST, MODAL, EXPORTS)
+    // 2. UI HELPERS (TOAST, MODAL, BACKUP, EXPORTS)
     // ==========================================
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -331,6 +487,135 @@
       const backdrop = document.getElementById('modal-backdrop');
       backdrop.classList.add('hidden');
       backdrop.classList.remove('flex');
+    }
+
+    function openTeacherSettingsModal() {
+      const levels = Object.keys(SUBJECT_BY_LEVEL);
+      const currentLevel = state.educationLevel || 'SMA/MA';
+      openModal(`
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="font-bold text-lg text-slate-800">Pengaturan Guru, Jenjang & Wali Kelas</h3>
+            <p class="text-xs text-slate-500">Atur jenjang, mata pelajaran, nama wali kelas, dan kelas binaan</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleSaveTeacherSettings(event)" class="space-y-4 mt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jenjang Pendidikan</label>
+              <select id="set-edu-level" onchange="onModalLevelChange(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50 font-medium">
+                ${levels.map(lvl => `<option value="${lvl}" ${lvl === currentLevel ? 'selected' : ''}>${lvl}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Mata Pelajaran</label>
+              <select id="set-main-subject" onchange="handleSubjectSelectChange(this, 'set-main-subject-custom')" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50 font-medium">
+                ${buildSubjectOptionsHTML(currentLevel, state.teacherProfile.mainSubject)}
+              </select>
+              <input type="text" id="set-main-subject-custom" placeholder="Ketik nama mata pelajaran..." class="hidden mt-2 w-full rounded-xl border border-indigo-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Wali Kelas</label>
+              <input type="text" id="set-walas-name" value="${state.teacherProfile.walasName || state.teacherProfile.name}" required placeholder="Contoh: Siti Aminah, S.Pd." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas Binaan Wali Kelas</label>
+              <select id="set-walas-class" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50 font-medium">
+                ${state.classes.map(c => `<option value="${c.id}" ${c.id === state.walasClassId ? 'selected' : ''}>${c.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru Mapel (Profil)</label>
+            <input type="text" id="set-teacher-name" value="${state.teacherProfile.name}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Simpan Pengaturan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function onModalLevelChange(newLevel) {
+      const subSelect = document.getElementById('set-main-subject');
+      const customEl = document.getElementById('set-main-subject-custom');
+      if (customEl) {
+        customEl.classList.add('hidden');
+        customEl.required = false;
+        customEl.value = '';
+      }
+      if (subSelect) {
+        const firstSub = (SUBJECT_BY_LEVEL[newLevel] || [])[0] || '';
+        subSelect.innerHTML = buildSubjectOptionsHTML(newLevel, firstSub);
+      }
+    }
+
+    function handleSaveTeacherSettings(e) {
+      e.preventDefault();
+      state.educationLevel = document.getElementById('set-edu-level').value;
+      state.teacherProfile.mainSubject = resolveSubjectValue('set-main-subject', 'set-main-subject-custom');
+      state.teacherProfile.walasName = document.getElementById('set-walas-name').value.trim();
+      state.teacherProfile.name = document.getElementById('set-teacher-name').value.trim();
+      state.walasClassId = document.getElementById('set-walas-class').value;
+      saveState();
+      updateRoleUI();
+      renderNav();
+      closeModal();
+      renderCurrentView();
+      showToast('Pengaturan jenjang, mapel, wali kelas & kelas binaan disimpan!');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `EduTrack_Backup_${TODAY_STR}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Cadangan database (.json) berhasil diunduh!');
+    }
+
+    function handleRestoreBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed || !Array.isArray(parsed.classes) || !Array.isArray(parsed.students)) {
+            showToast('Format file backup tidak valid!', 'error');
+            return;
+          }
+          state = {
+            ...DEFAULT_STATE,
+            ...parsed,
+            teacherProfile: {
+              ...DEFAULT_STATE.teacherProfile,
+              ...(parsed.teacherProfile || {})
+            }
+          };
+          saveState();
+          updateRoleUI();
+          renderNav();
+          renderCurrentView();
+          showToast('Data berhasil dipulihkan dari file backup!');
+        } catch (err) {
+          showToast('Gagal membaca file backup JSON!', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
     }
 
     function exportToCSV(filename, rows) {
@@ -377,7 +662,6 @@
 
     function switchRole(newRole) {
       state.role = newRole;
-      // If current tab isn't available in new role, fallback to dashboard
       const allowedTabs = NAV_ITEMS.filter(item => item.roles.includes(newRole)).map(i => i.id);
       if (!allowedTabs.includes(state.activeTab)) {
         state.activeTab = 'dashboard';
@@ -386,13 +670,33 @@
       updateRoleUI();
       renderNav();
       renderCurrentView();
-      showToast(`Beralih ke Mode ${newRole === 'mapel' ? 'Guru Mata Pelajaran' : 'Wali Kelas (X-IPA-1)'}`, 'info');
+      const walasClass = getWalasClass();
+      showToast(`Beralih ke Mode ${newRole === 'mapel' ? 'Guru Mata Pelajaran' : `Wali Kelas (${walasClass ? walasClass.name : ''})`}`, 'info');
     }
 
     function updateRoleUI() {
       const btnMapel = document.getElementById('btn-role-mapel');
       const btnWalas = document.getElementById('btn-role-walas');
       const mobileBadge = document.getElementById('mobile-role-badge');
+      const walasLabelEl = document.getElementById('header-walas-label');
+      const sidebarNameEl = document.getElementById('sidebar-teacher-name');
+      const sidebarAvatarEl = document.getElementById('sidebar-avatar');
+      const sidebarDescEl = document.getElementById('sidebar-role-desc');
+
+      const walasClass = getWalasClass();
+      const walasClassName = walasClass ? walasClass.name : '-';
+      const walasName = state.teacherProfile.walasName || state.teacherProfile.name;
+
+      if (walasLabelEl) walasLabelEl.textContent = `Wali Kelas (${walasClassName})`;
+      if (sidebarNameEl) {
+        sidebarNameEl.textContent = state.role === 'walas' ? walasName : state.teacherProfile.name;
+      }
+      if (sidebarAvatarEl) {
+        sidebarAvatarEl.textContent = getInitials(state.role === 'walas' ? walasName : state.teacherProfile.name);
+      }
+      if (sidebarDescEl) {
+        sidebarDescEl.textContent = `${state.educationLevel || 'SMA/MA'} • Wali: ${walasClassName}`;
+      }
 
       if (state.role === 'mapel') {
         btnMapel.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm';
@@ -401,7 +705,7 @@
       } else {
         btnWalas.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow-sm';
         btnMapel.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
-        mobileBadge.textContent = 'Mode: Wali Kelas X-IPA-1';
+        mobileBadge.textContent = `Mode: Wali Kelas ${walasClassName}`;
       }
 
       const activeAY = state.academicYears.find(a => a.active);
@@ -420,7 +724,6 @@
       saveState();
       renderNav();
       renderCurrentView();
-      // Close mobile sidebar if open
       const sidebar = document.getElementById('sidebar');
       if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
         toggleMobileSidebar();
@@ -437,7 +740,6 @@
           ? (state.role === 'walas' ? 'bg-emerald-600 text-white shadow-md' : 'bg-indigo-600 text-white shadow-md')
           : 'text-indigo-200 hover:bg-indigo-900/60 hover:text-white';
         
-        // Dynamic label for Walas
         let label = item.label;
         if (state.role === 'walas') {
           if (item.id === 'attendance') label = 'Rekap Presensi & Konseling';
@@ -461,11 +763,13 @@
       const titleEl = document.getElementById('page-title');
       const subEl = document.getElementById('page-subtitle');
       const container = document.getElementById('app-content');
+      const walasClass = getWalasClass();
+      const walasClassName = walasClass ? walasClass.name : '-';
 
       switch (state.activeTab) {
         case 'dashboard':
-          titleEl.textContent = state.role === 'mapel' ? 'Dashboard Guru Mata Pelajaran' : 'Dashboard Wali Kelas (X-IPA-1)';
-          subEl.textContent = `Hari ini: ${TODAY_DAY_NAME}, 27 November 2026 • Pantau agenda dan administrasi dengan cepat`;
+          titleEl.textContent = state.role === 'mapel' ? 'Dashboard Guru Mata Pelajaran' : `Dashboard Wali Kelas (${walasClassName})`;
+          subEl.textContent = `Hari ini: ${TODAY_INFO.formattedReadable} • Pantau agenda dan administrasi dengan cepat`;
           container.innerHTML = renderDashboardView();
           break;
         case 'schedule':
@@ -474,8 +778,8 @@
           container.innerHTML = renderScheduleView();
           break;
         case 'attendance':
-          titleEl.textContent = state.role === 'mapel' ? 'Daftar Hadir (Presensi Siswa)' : 'Rekap Kehadiran & Konseling Wali Kelas';
-          subEl.textContent = state.role === 'mapel' ? 'Input kehadiran siswa per pertemuan dengan cepat' : 'Pantau kedisiplinan dan catatan pembinaan siswa kelas X-IPA-1';
+          titleEl.textContent = state.role === 'mapel' ? 'Daftar Hadir (Presensi Siswa)' : `Rekap Kehadiran & Konseling Wali Kelas (${walasClassName})`;
+          subEl.textContent = state.role === 'mapel' ? 'Input kehadiran siswa per pertemuan dengan cepat' : `Pantau kedisiplinan dan catatan pembinaan siswa kelas ${walasClassName}`;
           container.innerHTML = state.role === 'mapel' ? renderAttendanceMapelView() : renderAttendanceWalasView();
           break;
         case 'journal':
@@ -484,13 +788,13 @@
           container.innerHTML = renderJournalView();
           break;
         case 'assessments':
-          titleEl.textContent = state.role === 'mapel' ? 'Daftar Ulangan & Buku Nilai' : 'Leger Nilai Sementara (X-IPA-1)';
-          subEl.textContent = state.role === 'mapel' ? 'Kelola jadwal penilaian, input nilai, dan pantau siswa remedial' : 'Rekapitulasi capaian akademik siswa binaan lintas mata pelajaran';
+          titleEl.textContent = state.role === 'mapel' ? 'Daftar Ulangan & Buku Nilai' : `Leger Nilai Sementara (${walasClassName})`;
+          subEl.textContent = state.role === 'mapel' ? 'Kelola jadwal penilaian, input nilai, dan pantau siswa remedial' : `Rekapitulasi capaian akademik siswa binaan kelas ${walasClassName}`;
           container.innerHTML = state.role === 'mapel' ? renderAssessmentsMapelView() : renderAssessmentsWalasView();
           break;
         case 'master':
           titleEl.textContent = 'Manajemen Data Master';
-          subEl.textContent = 'Pengaturan Tahun Ajaran, Kelas, Mata Pelajaran, dan Data Siswa (Import CSV)';
+          subEl.textContent = 'Pengaturan Jenjang, Mata Pelajaran, Tahun Ajaran, Kelas, Wali Kelas & Data Siswa';
           container.innerHTML = renderMasterView();
           break;
       }
@@ -503,7 +807,6 @@
     function renderDashboardView() {
       const todaySchedules = state.schedules.filter(s => s.day === TODAY_DAY_NAME);
       
-      // Calculate attendance stats
       let totalRecords = 0, presentCount = 0;
       state.attendances.forEach(att => {
         Object.values(att.records).forEach(r => {
@@ -513,25 +816,34 @@
       });
       const attendancePct = totalRecords > 0 ? Math.round((presentCount / totalRecords) * 100) : 100;
 
-      // Unfilled journals today
       const unfilledToday = todaySchedules.filter(sch => !state.journals.some(j => j.scheduleId === sch.id && j.date === TODAY_STR)).length;
-
-      // Upcoming assessments
       const upcomingAssessments = state.assessments.filter(a => a.date >= TODAY_STR).sort((a,b) => a.date.localeCompare(b.date));
 
       if (state.role === 'walas') {
+        const walasClass = getWalasClass();
+        const walasClassName = walasClass ? walasClass.name : '-';
+        const walasName = state.teacherProfile.walasName || state.teacherProfile.name;
         const walasStudents = state.students.filter(s => s.classId === state.walasClassId);
+        const walasStudentIds = new Set(walasStudents.map(s => s.id));
+        const walasCounseling = state.counselingNotes.filter(cn => walasStudentIds.has(cn.studentId));
+
         return `
           <div class="space-y-6">
             <!-- Walas Banner -->
             <div class="bg-gradient-to-r from-emerald-700 to-teal-600 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span class="bg-white/20 text-xs font-semibold px-2.5 py-1 rounded-full">Wali Kelas Aktif</span>
-                <h3 class="text-2xl font-bold mt-2">Kelas Binaan: X-IPA-1</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="bg-white/20 text-xs font-semibold px-2.5 py-1 rounded-full">Wali Kelas Aktif</span>
+                  <span class="bg-emerald-950/30 text-xs font-medium px-2.5 py-1 rounded-full">${walasName}</span>
+                </div>
+                <h3 class="text-2xl font-bold mt-2">Kelas Binaan: ${walasClassName}</h3>
                 <p class="text-emerald-100 text-sm mt-1">Total ${walasStudents.length} Siswa (${walasStudents.filter(s=>s.gender==='L').length} Laki-laki, ${walasStudents.filter(s=>s.gender==='P').length} Perempuan)</p>
               </div>
-              <div class="flex gap-2">
-                <button onclick="navigate('attendance')" class="bg-white text-emerald-800 hover:bg-emerald-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openTeacherSettingsModal()" class="bg-emerald-900/50 hover:bg-emerald-900/70 text-white border border-white/20 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                  <i data-lucide="user-cog" class="w-4 h-4"></i> Ganti Wali / Kelas
+                </button>
+                <button onclick="navigate('attendance')" class="bg-white text-emerald-800 hover:bg-emerald-50 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-2">
                   <i data-lucide="user-check" class="w-4 h-4"></i> Cek Presensi & Konseling
                 </button>
               </div>
@@ -541,27 +853,27 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-500 uppercase">Kehadiran Kelas X-IPA-1</span>
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Kehadiran Kelas ${walasClassName}</span>
                   <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="users" class="w-4 h-4"></i></div>
                 </div>
                 <p class="text-3xl font-bold text-slate-800 mt-2">94%</p>
-                <p class="text-xs text-slate-500 mt-1">1 siswa sakit, 1 terlambat hari ini</p>
+                <p class="text-xs text-slate-500 mt-1">Rekap kedisiplinan siswa binaan</p>
               </div>
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-semibold text-slate-500 uppercase">Catatan Pembinaan</span>
                   <div class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>
                 </div>
-                <p class="text-3xl font-bold text-slate-800 mt-2">${state.counselingNotes.length}</p>
+                <p class="text-3xl font-bold text-slate-800 mt-2">${walasCounseling.length}</p>
                 <p class="text-xs text-slate-500 mt-1">Siswa dalam pantauan kedisiplinan</p>
               </div>
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-500 uppercase">Siswa Perlu Remedial</span>
-                  <div class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="trending-down" class="w-4 h-4"></i></div>
+                  <span class="text-xs font-semibold text-slate-500 uppercase">Jumlah Siswa Binaan</span>
+                  <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="graduation-cap" class="w-4 h-4"></i></div>
                 </div>
-                <p class="text-3xl font-bold text-slate-800 mt-2">2 Siswa</p>
-                <p class="text-xs text-slate-500 mt-1">Nilai di bawah KKM pada Mapel tertentu</p>
+                <p class="text-3xl font-bold text-slate-800 mt-2">${walasStudents.length} Siswa</p>
+                <p class="text-xs text-slate-500 mt-1">Terdaftar di kelas ${walasClassName}</p>
               </div>
             </div>
 
@@ -569,48 +881,52 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <div class="flex items-center justify-between mb-4">
-                  <h4 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-600"></i> Tindak Lanjut / Konseling Terbaru</h4>
+                  <h4 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-600"></i> Tindak Lanjut / Konseling (${walasClassName})</h4>
                   <button onclick="navigate('attendance')" class="text-xs font-semibold text-emerald-600 hover:underline">Lihat Semua</button>
                 </div>
                 <div class="space-y-3">
-                  ${state.counselingNotes.map(cn => {
-                    const st = state.students.find(s => s.id === cn.studentId);
-                    return `
-                      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <div class="flex justify-between items-start">
-                          <span class="font-semibold text-sm text-slate-800">${st ? st.name : 'Siswa'}</span>
-                          <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium">${cn.status}</span>
+                  ${walasCounseling.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada catatan konseling untuk kelas ${walasClassName}.</p>` :
+                    walasCounseling.map(cn => {
+                      const st = state.students.find(s => s.id === cn.studentId);
+                      return `
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                          <div class="flex justify-between items-start">
+                            <span class="font-semibold text-sm text-slate-800">${st ? st.name : 'Siswa'}</span>
+                            <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium">${cn.status}</span>
+                          </div>
+                          <p class="text-xs text-slate-600 mt-1">${cn.issue}</p>
+                          <p class="text-[11px] text-slate-500 mt-1.5">Tindakan: ${cn.action}</p>
                         </div>
-                        <p class="text-xs text-slate-600 mt-1">${cn.issue}</p>
-                        <p class="text-[11px] text-slate-500 mt-1.5">Tindakan: ${cn.action}</p>
-                      </div>
-                    `;
-                  }).join('')}
+                      `;
+                    }).join('')
+                  }
                 </div>
               </div>
 
               <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <div class="flex items-center justify-between mb-4">
-                  <h4 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-indigo-600"></i> Ringkasan Akademik X-IPA-1</h4>
+                  <h4 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-indigo-600"></i> Ringkasan Akademik ${walasClassName}</h4>
                   <button onclick="navigate('assessments')" class="text-xs font-semibold text-indigo-600 hover:underline">Buka Leger Lengkap</button>
                 </div>
                 <p class="text-xs text-slate-500 mb-3">Pantauan cepat rata-rata nilai siswa binaan dari 6 mata pelajaran utama:</p>
                 <div class="space-y-2.5">
-                  ${walasStudents.slice(0, 4).map(st => {
-                    const others = Object.values(state.walasLegerOtherSubjects[st.id] || {});
-                    const avg = others.length ? Math.round(others.reduce((a,b)=>a+b,0)/others.length) : 80;
-                    return `
-                      <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
-                        <div>
-                          <p class="text-sm font-medium text-slate-800">${st.name}</p>
-                          <p class="text-[11px] text-slate-400">NIS: ${st.nis}</p>
+                  ${walasStudents.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada siswa di kelas ${walasClassName}.</p>` :
+                    walasStudents.slice(0, 4).map(st => {
+                      const others = Object.values(state.walasLegerOtherSubjects[st.id] || {});
+                      const avg = others.length ? Math.round(others.reduce((a,b)=>a+b,0)/others.length) : 80;
+                      return `
+                        <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                          <div>
+                            <p class="text-sm font-medium text-slate-800">${st.name}</p>
+                            <p class="text-[11px] text-slate-400">NIS: ${st.nis}</p>
+                          </div>
+                          <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${avg < 75 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
+                            Rata-rata: ${avg}
+                          </span>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${avg < 75 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
-                          Rata-rata: ${avg}
-                        </span>
-                      </div>
-                    `;
-                  }).join('')}
+                      `;
+                    }).join('')
+                  }
                 </div>
               </div>
             </div>
@@ -629,7 +945,7 @@
                 <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="calendar" class="w-4 h-4"></i></div>
               </div>
               <p class="text-3xl font-bold text-slate-800 mt-2">${todaySchedules.length} Kelas</p>
-              <p class="text-xs text-slate-500 mt-1">Hari ${TODAY_DAY_NAME}, 27 Nov 2026</p>
+              <p class="text-xs text-slate-500 mt-1">${TODAY_INFO.formattedReadable}</p>
             </div>
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
@@ -674,7 +990,7 @@
                 </button>
               </div>
               <div class="divide-y divide-slate-100">
-                ${todaySchedules.length === 0 ? `<div class="p-8 text-center text-slate-400 text-sm">Tidak ada jadwal mengajar hari ini.</div>` : 
+                ${todaySchedules.length === 0 ? `<div class="p-8 text-center text-slate-400 text-sm">Tidak ada jadwal mengajar untuk hari ${TODAY_DAY_NAME}.</div>` : 
                   todaySchedules.map(sch => {
                     const cls = state.classes.find(c => c.id === sch.classId);
                     const hasAtt = state.attendances.some(a => a.scheduleId === sch.id && a.date === TODAY_STR);
@@ -765,13 +1081,11 @@
         ? state.schedules 
         : state.schedules.filter(s => s.day === selectedScheduleDay);
 
-      // Group by day order
-      const dayOrder = { 'Senin': 1, 'Selasa': 2, 'Rabu': 3, 'Kamis': 4, 'Jumat': 5, 'Sabtu': 6 };
-      filtered.sort((a, b) => dayOrder[a.day] - dayOrder[b.day] || a.period.localeCompare(b.period));
+      const dayOrder = { 'Senin': 1, 'Selasa': 2, 'Rabu': 3, 'Kamis': 4, 'Jumat': 5, 'Sabtu': 6, 'Minggu': 7 };
+      filtered.sort((a, b) => (dayOrder[a.day] || 99) - (dayOrder[b.day] || 99) || a.period.localeCompare(b.period));
 
       return `
         <div class="space-y-6">
-          <!-- Filter & Add Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
               ${days.map(d => `
@@ -785,7 +1099,6 @@
             </button>
           </div>
 
-          <!-- Schedule Cards Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             ${filtered.map(sch => {
               const cls = state.classes.find(c => c.id === sch.classId);
@@ -814,7 +1127,6 @@
                       <p class="text-sm text-slate-600">${cls ? cls.subject : '-'}</p>
                     </div>
 
-                    <!-- Status Indicators -->
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-3 text-xs">
                       <span class="flex items-center gap-1 ${hasAtt ? 'text-emerald-600 font-medium' : 'text-slate-400'}">
                         <i data-lucide="${hasAtt ? 'check-circle' : 'circle'}" class="w-3.5 h-3.5"></i> Absensi
@@ -912,12 +1224,15 @@
     // ==========================================
     let attSelectedClassId = 'c1';
     let attSelectedDate = TODAY_STR;
-    let tempAttendanceDraft = {}; // { studentId: { status, note } }
+    let tempAttendanceDraft = {};
 
     function initAttendanceDraft() {
       if (state.viewContext && state.viewContext.classId) {
         attSelectedClassId = state.viewContext.classId;
         state.viewContext = null;
+      }
+      if (!state.classes.some(c => c.id === attSelectedClassId) && state.classes[0]) {
+        attSelectedClassId = state.classes[0].id;
       }
       const existing = state.attendances.find(a => a.classId === attSelectedClassId && a.date === attSelectedDate);
       const classStudents = state.students.filter(s => s.classId === attSelectedClassId);
@@ -937,13 +1252,11 @@
       const classStudents = state.students.filter(s => s.classId === attSelectedClassId);
       const currentClass = state.classes.find(c => c.id === attSelectedClassId);
 
-      // Summary counts
       const counts = { H: 0, S: 0, I: 0, A: 0, T: 0 };
       Object.values(tempAttendanceDraft).forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
 
       return `
         <div class="space-y-6">
-          <!-- Controls Header -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
               <div>
@@ -968,7 +1281,6 @@
             </div>
           </div>
 
-          <!-- Status Recap Pill Bar -->
           <div class="grid grid-cols-5 gap-2 sm:gap-4">
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
               <span class="block text-xs font-semibold text-emerald-700">Hadir (H)</span>
@@ -992,7 +1304,6 @@
             </div>
           </div>
 
-          <!-- Student Attendance Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -1005,39 +1316,47 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
-                  ${classStudents.map((st, idx) => {
-                    const rec = tempAttendanceDraft[st.id] || { status: 'H', note: '' };
-                    const statuses = [
-                      { code: 'H', label: 'H', activeClass: 'bg-emerald-600 text-white border-emerald-600' },
-                      { code: 'S', label: 'S', activeClass: 'bg-blue-600 text-white border-blue-600' },
-                      { code: 'I', label: 'I', activeClass: 'bg-indigo-600 text-white border-indigo-600' },
-                      { code: 'T', label: 'T', activeClass: 'bg-amber-500 text-white border-amber-500' },
-                      { code: 'A', label: 'A', activeClass: 'bg-rose-600 text-white border-rose-600' }
-                    ];
-                    return `
-                      <tr class="hover:bg-slate-50/70">
-                        <td class="py-3 px-4 text-slate-500 font-medium">${idx + 1}</td>
-                        <td class="py-3 px-4">
-                          <p class="font-semibold text-slate-800">${st.name}</p>
-                          <p class="text-xs text-slate-400">NIS: ${st.nis} • ${st.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</p>
-                        </td>
-                        <td class="py-3 px-4">
-                          <div class="flex items-center justify-center gap-1.5" id="att-btns-${st.id}">
-                            ${statuses.map(s => `
-                              <button type="button" onclick="setStudentStatus('${st.id}', '${s.code}')" 
-                                class="w-9 h-9 rounded-xl text-xs font-bold border transition ${rec.status === s.code ? s.activeClass + ' shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                                ${s.label}
-                              </button>
-                            `).join('')}
-                          </div>
-                        </td>
-                        <td class="py-3 px-4">
-                          <input type="text" value="${rec.note}" oninput="tempAttendanceDraft['${st.id}'].note = this.value" 
-                            placeholder="Keterangan (opsional)..." class="w-full min-w-[160px] rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
+                  ${classStudents.length === 0 ? `<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada data siswa di kelas ini.</td></tr>` :
+                    classStudents.map((st, idx) => {
+                      const rec = tempAttendanceDraft[st.id] || { status: 'H', note: '' };
+                      const statuses = [
+                        { code: 'H', label: 'H', activeClass: 'bg-emerald-600 text-white border-emerald-600' },
+                        { code: 'S', label: 'S', activeClass: 'bg-blue-600 text-white border-blue-600' },
+                        { code: 'I', label: 'I', activeClass: 'bg-indigo-600 text-white border-indigo-600' },
+                        { code: 'T', label: 'T', activeClass: 'bg-amber-500 text-white border-amber-500' },
+                        { code: 'A', label: 'A', activeClass: 'bg-rose-600 text-white border-rose-600' }
+                      ];
+                      const waUrl = (rec.status === 'A' || rec.status === 'S' || rec.status === 'T')
+                        ? buildWhatsAppUrl(st.parentPhone, st.name, `Assalamu'alaikum Bapak/Ibu Wali Murid dari *${st.name}* (${currentClass ? currentClass.name : ''}), menginformasikan bahwa pada tanggal ${attSelectedDate} ananda tercatat status *${rec.status}*${rec.note ? ' (' + rec.note + ')' : ''}.`)
+                        : null;
+                      return `
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="py-3 px-4 text-slate-500 font-medium">${idx + 1}</td>
+                          <td class="py-3 px-4">
+                            <p class="font-semibold text-slate-800">${st.name}</p>
+                            <p class="text-xs text-slate-400">NIS: ${st.nis} • ${st.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</p>
+                          </td>
+                          <td class="py-3 px-4">
+                            <div class="flex items-center justify-center gap-1.5" id="att-btns-${st.id}">
+                              ${statuses.map(s => `
+                                <button type="button" onclick="setStudentStatus('${st.id}', '${s.code}')" 
+                                  class="w-9 h-9 rounded-xl text-xs font-bold border transition ${rec.status === s.code ? s.activeClass + ' shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                                  ${s.label}
+                                </button>
+                              `).join('')}
+                            </div>
+                          </td>
+                          <td class="py-3 px-4">
+                            <div class="flex items-center gap-2">
+                              <input type="text" value="${rec.note}" oninput="tempAttendanceDraft['${st.id}'].note = this.value" 
+                                placeholder="Keterangan (opsional)..." class="w-full min-w-[140px] rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+                              ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-semibold whitespace-nowrap transition" title="Kirim Info WA ke Orang Tua">WA Ortu</a>` : ''}
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')
+                  }
                 </tbody>
               </table>
             </div>
@@ -1056,7 +1375,6 @@
       if (!tempAttendanceDraft[studentId]) tempAttendanceDraft[studentId] = { status: 'H', note: '' };
       tempAttendanceDraft[studentId].status = status;
       
-      // Re-render button group & stats fast without losing input focus
       const statuses = [
         { code: 'H', label: 'H', activeClass: 'bg-emerald-600 text-white border-emerald-600' },
         { code: 'S', label: 'S', activeClass: 'bg-blue-600 text-white border-blue-600' },
@@ -1108,6 +1426,7 @@
         state.attendances.push(recordObj);
       }
       saveState();
+      renderCurrentView();
       showToast('Daftar hadir berhasil disimpan!');
     }
 
@@ -1124,16 +1443,20 @@
 
     // WALI KELAS ATTENDANCE & COUNSELING VIEW
     function renderAttendanceWalasView() {
+      const walasClass = getWalasClass();
+      const walasClassName = walasClass ? walasClass.name : '-';
+      const walasName = state.teacherProfile.walasName || state.teacherProfile.name;
       const walasStudents = state.students.filter(s => s.classId === state.walasClassId);
+      const walasStudentIds = new Set(walasStudents.map(s => s.id));
+      const walasCounseling = state.counselingNotes.filter(cn => walasStudentIds.has(cn.studentId));
       
       return `
         <div class="space-y-6">
-          <!-- Recap Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 class="font-bold text-slate-800">Rekapitulasi Kehadiran Siswa X-IPA-1 (Semester Ganjil)</h3>
-                <p class="text-xs text-slate-500">Data terintegrasi dari seluruh pertemuan bulan ini</p>
+                <h3 class="font-bold text-slate-800">Rekapitulasi Kehadiran Siswa ${walasClassName} (Semester Ganjil)</h3>
+                <p class="text-xs text-slate-500">Wali Kelas: ${walasName} • Data terintegrasi dari seluruh pertemuan bulan ini</p>
               </div>
               <button onclick="openAddCounselingModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 self-start">
                 <i data-lucide="plus" class="w-4 h-4"></i> Catat Pembinaan / Konseling
@@ -1154,60 +1477,66 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
-                  ${walasStudents.map((st, i) => {
-                    // Mock accumulated monthly data + current recorded
-                    const baseH = 22;
-                    const sCount = st.id === 's5' ? 1 : 0;
-                    const iCount = st.id === 's4' ? 1 : 0;
-                    const tCount = st.id === 's3' ? 2 : 0;
-                    const aCount = st.id === 's3' ? 1 : 0;
-                    const total = baseH + sCount + iCount + aCount;
-                    const pct = Math.round(((baseH) / total) * 100);
-                    return `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 text-xs text-slate-500 font-mono">${st.nis}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">${st.name}</td>
-                        <td class="py-3 px-4 text-center text-emerald-700 font-semibold">${baseH}</td>
-                        <td class="py-3 px-4 text-center text-blue-600">${sCount}</td>
-                        <td class="py-3 px-4 text-center text-indigo-600">${iCount}</td>
-                        <td class="py-3 px-4 text-center ${tCount > 0 ? 'text-amber-600 font-bold' : 'text-slate-400'}">${tCount}</td>
-                        <td class="py-3 px-4 text-center ${aCount > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${aCount}</td>
-                        <td class="py-3 px-4 text-center">
-                          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${pct < 90 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${pct}%</span>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
+                  ${walasStudents.length === 0 ? `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data siswa di kelas ${walasClassName}.</td></tr>` :
+                    walasStudents.map(st => {
+                      const baseH = 22;
+                      const sCount = st.id === 's5' ? 1 : 0;
+                      const iCount = st.id === 's4' ? 1 : 0;
+                      const tCount = st.id === 's3' ? 2 : 0;
+                      const aCount = st.id === 's3' ? 1 : 0;
+                      const total = baseH + sCount + iCount + aCount;
+                      const pct = Math.round(((baseH) / total) * 100);
+                      return `
+                        <tr class="hover:bg-slate-50">
+                          <td class="py-3 px-4 text-xs text-slate-500 font-mono">${st.nis}</td>
+                          <td class="py-3 px-4 font-semibold text-slate-800">${st.name}</td>
+                          <td class="py-3 px-4 text-center text-emerald-700 font-semibold">${baseH}</td>
+                          <td class="py-3 px-4 text-center text-blue-600">${sCount}</td>
+                          <td class="py-3 px-4 text-center text-indigo-600">${iCount}</td>
+                          <td class="py-3 px-4 text-center ${tCount > 0 ? 'text-amber-600 font-bold' : 'text-slate-400'}">${tCount}</td>
+                          <td class="py-3 px-4 text-center ${aCount > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${aCount}</td>
+                          <td class="py-3 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${pct < 90 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${pct}%</span>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')
+                  }
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Counseling Log -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
             <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <i data-lucide="heart-handshake" class="w-4 h-4 text-emerald-600"></i> Buku Catatan Tindak Lanjut & Konseling Wali Kelas
+              <i data-lucide="heart-handshake" class="w-4 h-4 text-emerald-600"></i> Buku Catatan Tindak Lanjut & Konseling (${walasClassName})
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${state.counselingNotes.map(cn => {
-                const st = state.students.find(s => s.id === cn.studentId);
-                return `
-                  <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-center justify-between">
-                        <span class="font-bold text-slate-800 text-sm">${st ? st.name : 'Siswa'}</span>
-                        <span class="text-xs text-slate-400">${cn.date}</span>
+              ${walasCounseling.length === 0 ? `<p class="text-xs text-slate-400 col-span-2 py-4 text-center">Belum ada catatan konseling untuk siswa kelas ${walasClassName}.</p>` :
+                walasCounseling.map(cn => {
+                  const st = state.students.find(s => s.id === cn.studentId);
+                  const waUrl = st ? buildWhatsAppUrl(st.parentPhone, st.name, `Assalamu'alaikum Bapak/Ibu Wali Murid dari *${st.name}*, menginformasikan catatan pembinaan wali kelas: ${cn.issue}. Tindak lanjut: ${cn.action}.`) : null;
+                  return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-slate-800 text-sm">${st ? st.name : 'Siswa'}</span>
+                          <span class="text-xs text-slate-400">${cn.date}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-amber-700 mt-1.5">Permasalahan: ${cn.issue}</p>
+                        <p class="text-xs text-slate-600 mt-1">Tindak Lanjut: ${cn.action}</p>
                       </div>
-                      <p class="text-xs font-semibold text-amber-700 mt-1.5">Permasalahan: ${cn.issue}</p>
-                      <p class="text-xs text-slate-600 mt-1">Tindak Lanjut: ${cn.action}</p>
+                      <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Status: ${cn.status}</span>
+                        <div class="flex items-center gap-3">
+                          ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">WA Ortu</a>` : ''}
+                          <button onclick="deleteCounseling('${cn.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+                        </div>
+                      </div>
                     </div>
-                    <div class="mt-3 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Status: ${cn.status}</span>
-                      <button onclick="deleteCounseling('${cn.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('')
+              }
             </div>
           </div>
         </div>
@@ -1215,7 +1544,12 @@
     }
 
     function openAddCounselingModal() {
+      const walasClass = getWalasClass();
       const walasStudents = state.students.filter(s => s.classId === state.walasClassId);
+      if (walasStudents.length === 0) {
+        showToast(`Belum ada siswa di kelas ${walasClass ? walasClass.name : 'binaan'}!`, 'error');
+        return;
+      }
       openModal(`
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
           <h3 class="font-bold text-lg text-slate-800">Catat Konseling / Pembinaan Siswa</h3>
@@ -1223,7 +1557,7 @@
         </div>
         <form onsubmit="handleAddCounseling(event)" class="space-y-4 mt-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Siswa (X-IPA-1)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Siswa (${walasClass ? walasClass.name : ''})</label>
             <select id="cn-student" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
               ${walasStudents.map(s => `<option value="${s.id}">${s.name} (${s.nis})</option>`).join('')}
             </select>
@@ -1273,7 +1607,6 @@
     let journalFilterClass = 'Semua';
 
     function renderJournalView() {
-      // Check if navigated from quick action to open form directly
       if (state.viewContext && state.viewContext.classId) {
         const ctx = { ...state.viewContext };
         state.viewContext = null;
@@ -1286,7 +1619,6 @@
 
       return `
         <div class="space-y-6">
-          <!-- Action & Filter Bar -->
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
               <label class="text-xs font-semibold text-slate-600">Filter Kelas:</label>
@@ -1306,11 +1638,10 @@
             </div>
           </div>
 
-          <!-- Printable Journal History Table -->
           <div id="printable-area" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-5 border-b border-slate-100">
               <h3 class="font-bold text-slate-800 text-base">Laporan Jurnal Mengajar Guru</h3>
-              <p class="text-xs text-slate-500">Tahun Ajaran 2026/2027 • Guru: Budi Santoso, S.Pd.</p>
+              <p class="text-xs text-slate-500">Jenjang: ${state.educationLevel || 'SMA/MA'} • Guru: ${state.teacherProfile.name}</p>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -1351,7 +1682,10 @@
                               ${j.achieved ? 'Tercapai' : 'Belum Tercapai'}
                             </span>
                           </td>
-                          <td class="py-3.5 px-4 text-right no-print">
+                          <td class="py-3.5 px-4 text-right no-print whitespace-nowrap">
+                            <button onclick="openEditJournalModal('${j.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg" title="Edit Jurnal">
+                              <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
                             <button onclick="deleteJournal('${j.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Hapus Jurnal">
                               <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
@@ -1447,6 +1781,85 @@
       showToast('Jurnal mengajar berhasil disimpan!');
     }
 
+    function openEditJournalModal(journalId) {
+      const jrn = state.journals.find(j => j.id === journalId);
+      if (!jrn) return;
+      openModal(`
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="font-bold text-lg text-slate-800">Edit Jurnal Mengajar</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleUpdateJournal(event, '${jrn.id}')" class="space-y-3.5 mt-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+              <input type="date" id="edit-jrn-date" value="${jrn.date}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pertemuan Ke-</label>
+              <input type="number" id="edit-jrn-meeting" value="${jrn.meetingNo}" min="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas & Mata Pelajaran</label>
+            <select id="edit-jrn-class" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+              ${state.classes.map(c => `<option value="${c.id}" ${c.id === jrn.classId ? 'selected' : ''}>${c.name} — ${c.subject}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Materi Pokok / Kegiatan Pembelajaran</label>
+            <input type="text" id="edit-jrn-material" value="${jrn.material.replace(/"/g, '&quot;')}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan Pembelajaran (TP) / KD</label>
+            <textarea id="edit-jrn-objective" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">${jrn.objective}</textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Metode / Media</label>
+              <input type="text" id="edit-jrn-method" value="${jrn.method.replace(/"/g, '&quot;')}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Status Ketercapaian</label>
+              <select id="edit-jrn-achieved" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+                <option value="true" ${jrn.achieved ? 'selected' : ''}>Tercapai</option>
+                <option value="false" ${!jrn.achieved ? 'selected' : ''}>Belum Tercapai</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kejadian Khusus di Kelas</label>
+            <input type="text" id="edit-jrn-notes" value="${(jrn.notes || '').replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Perbarui Jurnal</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleUpdateJournal(e, journalId) {
+      e.preventDefault();
+      const idx = state.journals.findIndex(j => j.id === journalId);
+      if (idx === -1) return;
+      state.journals[idx] = {
+        ...state.journals[idx],
+        date: document.getElementById('edit-jrn-date').value,
+        meetingNo: parseInt(document.getElementById('edit-jrn-meeting').value),
+        classId: document.getElementById('edit-jrn-class').value,
+        material: document.getElementById('edit-jrn-material').value,
+        objective: document.getElementById('edit-jrn-objective').value,
+        method: document.getElementById('edit-jrn-method').value,
+        achieved: document.getElementById('edit-jrn-achieved').value === 'true',
+        notes: document.getElementById('edit-jrn-notes').value
+      };
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast('Jurnal mengajar berhasil diperbarui!');
+    }
+
     function deleteJournal(id) {
       state.journals = state.journals.filter(j => j.id !== id);
       saveState();
@@ -1460,6 +1873,9 @@
     let gradeSelectedClassId = 'c1';
 
     function renderAssessmentsMapelView() {
+      if (!state.classes.some(c => c.id === gradeSelectedClassId) && state.classes[0]) {
+        gradeSelectedClassId = state.classes[0].id;
+      }
       const currentClass = state.classes.find(c => c.id === gradeSelectedClassId);
       const kkm = currentClass ? currentClass.kkm : 75;
       const classAssessments = state.assessments.filter(a => a.classId === gradeSelectedClassId);
@@ -1467,7 +1883,6 @@
 
       return `
         <div class="space-y-6">
-          <!-- Top Bar -->
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-3">
               <div>
@@ -1492,7 +1907,6 @@
             </div>
           </div>
 
-          <!-- Assessment Schedule Cards -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             ${classAssessments.map(as => `
               <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
@@ -1511,7 +1925,6 @@
             `).join('')}
           </div>
 
-          <!-- Digital Gradebook Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -1692,8 +2105,13 @@
 
     // WALI KELAS LEGER VIEW
     function renderAssessmentsWalasView() {
+      const walasClass = getWalasClass();
+      const walasClassName = walasClass ? walasClass.name : '-';
+      const walasName = state.teacherProfile.walasName || state.teacherProfile.name;
+      const kkm = walasClass ? walasClass.kkm : 75;
       const walasStudents = state.students.filter(s => s.classId === state.walasClassId);
-      const subjects = ['Matematika', 'B. Indonesia', 'B. Inggris', 'Fisika', 'Kimia', 'Biologi'];
+      const levelSubjects = (SUBJECT_BY_LEVEL[state.educationLevel] || SUBJECT_BY_LEVEL['SMA/MA']).slice(0, 6);
+      const subjects = levelSubjects.length >= 4 ? levelSubjects : ['Matematika', 'B. Indonesia', 'B. Inggris', 'Fisika', 'Kimia', 'Biologi'];
       const mathAssessments = state.assessments.filter(a => a.classId === state.walasClassId);
 
       return `
@@ -1701,8 +2119,8 @@
           <div id="printable-area" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 class="font-bold text-slate-800">Leger Nilai Sementara — Kelas X-IPA-1</h3>
-                <p class="text-xs text-slate-500">Pemantauan capaian nilai siswa lintas mata pelajaran (KKM Standar: 75)</p>
+                <h3 class="font-bold text-slate-800">Leger Nilai Sementara — Kelas ${walasClassName}</h3>
+                <p class="text-xs text-slate-500">Jenjang: ${state.educationLevel || 'SMA/MA'} • Wali Kelas: ${walasName} • KKM: ${kkm}</p>
               </div>
               <button onclick="printReport()" class="no-print px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 self-start">
                 <i data-lucide="printer" class="w-4 h-4"></i> Cetak Leger PDF
@@ -1719,39 +2137,37 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
-                  ${walasStudents.map(st => {
-                    // Calculate Math avg from actual teacher grades
-                    let mSum = 0, mCount = 0;
-                    mathAssessments.forEach(as => {
-                      const v = state.grades[as.id]?.[st.id];
-                      if (v !== undefined && v !== '') { mSum += Number(v); mCount++; }
-                    });
-                    const mathAvg = mCount > 0 ? Math.round(mSum / mCount) : 80;
-                    const others = state.walasLegerOtherSubjects[st.id] || {};
+                  ${walasStudents.length === 0 ? `<tr><td colspan="${subjects.length + 3}" class="py-8 text-center text-slate-400">Belum ada siswa di kelas ${walasClassName}.</td></tr>` :
+                    walasStudents.map(st => {
+                      let mSum = 0, mCount = 0;
+                      mathAssessments.forEach(as => {
+                        const v = state.grades[as.id]?.[st.id];
+                        if (v !== undefined && v !== '') { mSum += Number(v); mCount++; }
+                      });
+                      const mathAvg = mCount > 0 ? Math.round(mSum / mCount) : 80;
+                      const others = state.walasLegerOtherSubjects[st.id] || {};
+                      const fallbackPool = [82, 85, 79, 84, 86, 81];
 
-                    const allScores = [
-                      mathAvg,
-                      others['B. Indonesia'] || 80,
-                      others['B. Inggris'] || 80,
-                      others['Fisika'] || 80,
-                      others['Kimia'] || 80,
-                      others['Biologi'] || 80
-                    ];
-                    const totalAvg = (allScores.reduce((a,b)=>a+b, 0) / allScores.length).toFixed(1);
+                      const allScores = subjects.map((sub, i) => {
+                        if (i === 0 && mCount > 0) return mathAvg;
+                        return others[sub] ?? fallbackPool[i % fallbackPool.length];
+                      });
+                      const totalAvg = (allScores.reduce((a,b)=>a+b, 0) / allScores.length).toFixed(1);
 
-                    return `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 text-xs font-mono text-slate-500">${st.nis}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">${st.name}</td>
-                        ${allScores.map(sc => `
-                          <td class="py-3 px-3 text-center font-semibold ${sc < 75 ? 'text-rose-600 bg-rose-50/70' : 'text-slate-700'}">
-                            ${sc}
-                          </td>
-                        `).join('')}
-                        <td class="py-3 px-4 text-center font-bold bg-emerald-50/40 text-emerald-900">${totalAvg}</td>
-                      </tr>
-                    `;
-                  }).join('')}
+                      return `
+                        <tr class="hover:bg-slate-50">
+                          <td class="py-3 px-4 text-xs font-mono text-slate-500">${st.nis}</td>
+                          <td class="py-3 px-4 font-semibold text-slate-800">${st.name}</td>
+                          ${allScores.map(sc => `
+                            <td class="py-3 px-3 text-center font-semibold ${sc < kkm ? 'text-rose-600 bg-rose-50/70' : 'text-slate-700'}">
+                              ${sc}
+                            </td>
+                          `).join('')}
+                          <td class="py-3 px-4 text-center font-bold bg-emerald-50/40 text-emerald-900">${totalAvg}</td>
+                        </tr>
+                      `;
+                    }).join('')
+                  }
                 </tbody>
               </table>
             </div>
@@ -1761,18 +2177,77 @@
     }
 
     // ==========================================
-    // VIEW F: MANAJEMEN DATA MASTER
+    // VIEW F: MANAJEMEN DATA MASTER & PENGATURAN WALI KELAS
     // ==========================================
     let masterFilterClassId = 'c1';
 
     function renderMasterView() {
+      if (!state.classes.some(c => c.id === masterFilterClassId) && state.classes[0]) {
+        masterFilterClassId = state.classes[0].id;
+      }
       const filteredStudents = state.students.filter(s => s.classId === masterFilterClassId);
+      const walasClass = getWalasClass();
+      const walasName = state.teacherProfile.walasName || state.teacherProfile.name;
+      const levels = Object.keys(SUBJECT_BY_LEVEL);
+      const currentLevel = state.educationLevel || 'SMA/MA';
 
       return `
         <div class="space-y-6">
+          <!-- Wali Kelas, Jenjang, Mapel & Backup/Restore Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="user-cog" class="w-4 h-4 text-emerald-600"></i> Pengaturan Jenjang, Mata Pelajaran & Wali Kelas
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Sesuaikan jenjang pendidikan, mata pelajaran, nama wali kelas, dan kelas binaan aktif</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                  <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i> Backup (.JSON)
+                </button>
+                <label class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i> Restore (.JSON)
+                  <input type="file" accept=".json" onchange="handleRestoreBackupJSON(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <form onsubmit="handleInlineWalasSettings(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-4 items-start">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenjang Pendidikan</label>
+                <select id="master-edu-level" onchange="onMasterLevelChange(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50 font-medium">
+                  ${levels.map(lvl => `<option value="${lvl}" ${lvl === currentLevel ? 'selected' : ''}>${lvl}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Mata Pelajaran</label>
+                <select id="master-main-subject" onchange="handleSubjectSelectChange(this, 'master-main-subject-custom')" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50 font-medium">
+                  ${buildSubjectOptionsHTML(currentLevel, state.teacherProfile.mainSubject)}
+                </select>
+                <input type="text" id="master-main-subject-custom" placeholder="Ketik nama mapel..." class="hidden mt-1.5 w-full rounded-xl border border-indigo-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Wali Kelas</label>
+                <input type="text" id="master-walas-name" value="${walasName}" required placeholder="Nama wali kelas..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas Binaan Wali Kelas</label>
+                <select id="master-walas-class" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-slate-50 font-medium">
+                  ${state.classes.map(c => `<option value="${c.id}" ${c.id === state.walasClassId ? 'selected' : ''}>${c.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="md:col-span-2 lg:col-span-1">
+                <label class="hidden lg:block text-xs font-semibold text-transparent mb-1">Simpan</label>
+                <button type="submit" class="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 h-[38px]">
+                  <i data-lucide="check" class="w-4 h-4"></i> Simpan Pengaturan
+                </button>
+              </div>
+            </form>
+          </div>
+
           <!-- Academic Year & Classes Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Academic Year Card -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
               <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2">
@@ -1793,7 +2268,6 @@
               </div>
             </div>
 
-            <!-- Classes & Subjects Card -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
               <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-slate-800 flex items-center gap-2">
@@ -1804,12 +2278,14 @@
               <div class="space-y-2.5">
                 ${state.classes.map(c => {
                   const stCount = state.students.filter(s => s.classId === c.id).length;
+                  const isWalas = c.id === state.walasClassId;
                   return `
-                    <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+                    <div class="p-3.5 rounded-xl border ${isWalas ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} flex items-center justify-between gap-2">
                       <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                           <span class="font-bold text-sm text-slate-800">${c.name}</span>
                           <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">KKM: ${c.kkm}</span>
+                          ${isWalas ? `<span class="text-[11px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded">Kelas Binaan</span>` : ''}
                         </div>
                         <p class="text-xs text-slate-500 mt-0.5">${c.subject} • ${stCount} Siswa</p>
                       </div>
@@ -1855,20 +2331,29 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
                   ${filteredStudents.length === 0 ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data siswa di kelas ini.</td></tr>` :
-                    filteredStudents.map((st, idx) => `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
-                        <td class="py-3 px-4 font-mono text-xs text-slate-600">${st.nis}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">${st.name}</td>
-                        <td class="py-3 px-4 text-center">
-                          <span class="px-2 py-0.5 rounded text-xs font-bold ${st.gender === 'L' ? 'bg-blue-50 text-blue-700' : 'bg-pink-50 text-pink-700'}">${st.gender}</span>
-                        </td>
-                        <td class="py-3 px-4 text-xs text-slate-600">${st.parentPhone || '-'}</td>
-                        <td class="py-3 px-4 text-right">
-                          <button onclick="deleteStudent('${st.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                        </td>
-                      </tr>
-                    `).join('')
+                    filteredStudents.map((st, idx) => {
+                      const waUrl = buildWhatsAppUrl(st.parentPhone, st.name);
+                      return `
+                        <tr class="hover:bg-slate-50">
+                          <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
+                          <td class="py-3 px-4 font-mono text-xs text-slate-600">${st.nis}</td>
+                          <td class="py-3 px-4 font-semibold text-slate-800">${st.name}</td>
+                          <td class="py-3 px-4 text-center">
+                            <span class="px-2 py-0.5 rounded text-xs font-bold ${st.gender === 'L' ? 'bg-blue-50 text-blue-700' : 'bg-pink-50 text-pink-700'}">${st.gender}</span>
+                          </td>
+                          <td class="py-3 px-4 text-xs text-slate-600">
+                            <div class="flex items-center gap-2">
+                              <span>${st.parentPhone || '-'}</span>
+                              ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded text-[11px] font-semibold">WA</a>` : ''}
+                            </div>
+                          </td>
+                          <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button onclick="openEditStudentModal('${st.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded" title="Edit Siswa"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button onclick="deleteStudent('${st.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded" title="Hapus Siswa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')
                   }
                 </tbody>
               </table>
@@ -1876,6 +2361,33 @@
           </div>
         </div>
       `;
+    }
+
+    function onMasterLevelChange(newLevel) {
+      const subSelect = document.getElementById('master-main-subject');
+      const customEl = document.getElementById('master-main-subject-custom');
+      if (customEl) {
+        customEl.classList.add('hidden');
+        customEl.required = false;
+        customEl.value = '';
+      }
+      if (subSelect) {
+        const firstSub = (SUBJECT_BY_LEVEL[newLevel] || [])[0] || '';
+        subSelect.innerHTML = buildSubjectOptionsHTML(newLevel, firstSub);
+      }
+    }
+
+    function handleInlineWalasSettings(e) {
+      e.preventDefault();
+      state.educationLevel = document.getElementById('master-edu-level').value;
+      state.teacherProfile.mainSubject = resolveSubjectValue('master-main-subject', 'master-main-subject-custom');
+      state.teacherProfile.walasName = document.getElementById('master-walas-name').value.trim();
+      state.walasClassId = document.getElementById('master-walas-class').value;
+      saveState();
+      updateRoleUI();
+      renderNav();
+      renderCurrentView();
+      showToast('Pengaturan jenjang, mata pelajaran, wali kelas & kelas binaan disimpan!');
     }
 
     function openAddAYModal() {
@@ -1928,19 +2440,24 @@
     }
 
     function openAddClassModal() {
+      const level = state.educationLevel || 'SMA/MA';
+      const defaultSub = state.teacherProfile.mainSubject || (SUBJECT_BY_LEVEL[level] || [])[0] || '';
       openModal(`
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 class="font-bold text-lg text-slate-800">Tambah Kelas & Mata Pelajaran</h3>
+          <h3 class="font-bold text-lg text-slate-800">Tambah Kelas & Mata Pelajaran (${level})</h3>
           <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         <form onsubmit="handleAddClass(event)" class="space-y-4 mt-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kelas</label>
-            <input type="text" id="cls-name" placeholder="Contoh: XII-IPA-1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+            <input type="text" id="cls-name" placeholder="Contoh: XII-IPA-1 atau 7A" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran yang Diampu</label>
-            <input type="text" id="cls-subject" placeholder="Contoh: Matematika Wajib" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+            <select id="cls-subject" onchange="handleSubjectSelectChange(this, 'cls-subject-custom')" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none bg-slate-50">
+              ${buildSubjectOptionsHTML(level, defaultSub)}
+            </select>
+            <input type="text" id="cls-subject-custom" placeholder="Ketik nama mata pelajaran manual..." class="hidden mt-2 w-full rounded-xl border border-indigo-300 px-3 py-2 text-sm outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">KKTP / KKM</label>
@@ -1959,12 +2476,13 @@
       const newId = 'c_' + Date.now();
       state.classes.push({
         id: newId,
-        name: document.getElementById('cls-name').value,
-        subject: document.getElementById('cls-subject').value,
+        name: document.getElementById('cls-name').value.trim(),
+        subject: resolveSubjectValue('cls-subject', 'cls-subject-custom'),
         kkm: parseInt(document.getElementById('cls-kkm').value)
       });
       masterFilterClassId = newId;
       saveState();
+      updateRoleUI();
       closeModal();
       renderCurrentView();
       showToast('Kelas berhasil ditambahkan!');
@@ -1976,8 +2494,12 @@
         return;
       }
       state.classes = state.classes.filter(c => c.id !== id);
+      if (state.walasClassId === id) {
+        state.walasClassId = state.classes[0].id;
+      }
       masterFilterClassId = state.classes[0].id;
       saveState();
+      updateRoleUI();
       renderCurrentView();
       showToast('Kelas dihapus.', 'info');
     }
@@ -2023,15 +2545,70 @@
       state.students.push({
         id: 's_' + Date.now(),
         classId: masterFilterClassId,
-        nis: document.getElementById('st-nis').value,
-        name: document.getElementById('st-name').value,
+        nis: document.getElementById('st-nis').value.trim(),
+        name: document.getElementById('st-name').value.trim(),
         gender: document.getElementById('st-gender').value,
-        parentPhone: document.getElementById('st-phone').value
+        parentPhone: document.getElementById('st-phone').value.trim()
       });
       saveState();
       closeModal();
       renderCurrentView();
       showToast('Data siswa berhasil ditambahkan!');
+    }
+
+    function openEditStudentModal(studentId) {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      openModal(`
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="font-bold text-lg text-slate-800">Edit Data Siswa</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleUpdateStudent(event, '${st.id}')" class="space-y-4 mt-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">NIS / NISN</label>
+              <input type="text" id="edit-st-nis" value="${st.nis.replace(/"/g, '&quot;')}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+              <select id="edit-st-gender" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+                <option value="L" ${st.gender === 'L' ? 'selected' : ''}>Laki-laki (L)</option>
+                <option value="P" ${st.gender === 'P' ? 'selected' : ''}>Perempuan (P)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+            <input type="text" id="edit-st-name" value="${st.name.replace(/"/g, '&quot;')}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kontak Orang Tua / Wali (No. HP)</label>
+            <input type="text" id="edit-st-phone" value="${(st.parentPhone || '').replace(/"/g, '&quot;')}" placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white">Perbarui Siswa</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleUpdateStudent(e, studentId) {
+      e.preventDefault();
+      const idx = state.students.findIndex(s => s.id === studentId);
+      if (idx === -1) return;
+      state.students[idx] = {
+        ...state.students[idx],
+        nis: document.getElementById('edit-st-nis').value.trim(),
+        name: document.getElementById('edit-st-name').value.trim(),
+        gender: document.getElementById('edit-st-gender').value,
+        parentPhone: document.getElementById('edit-st-phone').value.trim()
+      };
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast('Data siswa berhasil diperbarui!');
     }
 
     function deleteStudent(id) {
@@ -2085,7 +2662,6 @@
       const lines = raw.split(/\r?\n/);
       let addedCount = 0;
       lines.forEach(line => {
-        // Support comma, semicolon, or tab (from direct Excel copy-paste)
         const parts = line.split(/[,;\t]/).map(p => p.trim().replace(/^"|"$/g, ''));
         if (parts.length >= 2 && parts[0].toLowerCase() !== 'nis') {
           state.students.push({
